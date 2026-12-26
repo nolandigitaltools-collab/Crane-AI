@@ -57,8 +57,8 @@ export default function Home() {
                 </div>
                 <div className="ml-5 mt-3 rounded-xl bg-[#243c31] p-4 text-white shadow-sm sm:ml-10">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#edc978]">Crane AI</p>
-                  <p className="mt-2 text-sm leading-6 text-white/90">Bulungi! AI eba tekinologiya eyamba kompyuta okukola emirimu egitera okwetaaga amagezi g’abantu.</p>
-                  <p className="mt-2 text-xs text-white/55">A simple Luganda-style explanation · verify and refine with your preferred language.</p>
+                  <p className="mt-2 text-sm leading-6 text-white/90">Bulungi! AI ye tekinologiya eyamba kompyuta okuyiga n'okuddamu ebibuuzo.</p>
+                  <p className="mt-2 text-xs text-white/55">Ask in your language. Explore ideas without leaving your context.</p>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {["Luganda", "Kiswahili", "English", "More African languages"].map((language) => <span key={language} className="rounded-full border border-[#ded4c1] bg-[#fffdf8] px-3 py-1.5 text-xs font-semibold text-[#5d574c]">{language}</span>)}
@@ -79,7 +79,7 @@ export default function Home() {
 
       <section className={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-20`}>
         <div><p className="eyebrow tracking-[.2em]">OUR INTRODUCTION</p><h2 className="mt-3 max-w-xl font-display text-4xl leading-tight sm:text-5xl">Technology should feel closer to home.</h2></div>
-        <div><p className="text-lg leading-8 text-muted">Crane AI is an AI workspace being built in Uganda for people with big questions and practical goals. We bring multiple AI models into one place, while making room for the languages, knowledge and everyday realities that shape life across Africa.</p><p className="mt-4 font-semibold text-accent">Si bya wala — the future is not far away.</p></div>
+        <div><p className="text-lg leading-8 text-muted">Crane AI is an AI workspace being built in Uganda for people with big questions and practical goals. We bring multiple AI models into one place, while making room for the languages, knowledge and everyday realities that shape life across Africa.</p><p className="mt-4 font-semibold text-accent">Tuli wamu — together, we move forward.</p></div>
       </section>
 
       <section className={`${wrap} py-12`}><Heading title="One workspace for real work" text="Learn, create, research and get things moving from one place." /><Capabilities /></section>
