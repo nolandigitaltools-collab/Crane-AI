@@ -35,10 +35,14 @@ def seed(db: DB) -> None:
     db.flush()
     # Seed only missing provider/model pairs. This is safe on existing production databases.
     for provider, model, label, category, i, o, priority in MODELS:
-        exists = db.scalar(select(AIModel).where(
-            AIModel.provider_id == provider, AIModel.model_id == model, AIModel.category == category
+        existing = db.scalar(select(AIModel).where(
+            AIModel.provider_id == provider, AIModel.model_id == model
         ))
-        if not exists:
+        if existing:
+            existing.label, existing.category = label, category
+            existing.input_rate, existing.output_rate = i, o
+            existing.priority = priority
+        else:
             db.add(AIModel(provider_id=provider, model_id=model, label=label, category=category,
                            input_rate=i, output_rate=o, priority=priority))
     db.commit()
