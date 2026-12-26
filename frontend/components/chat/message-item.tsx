@@ -47,7 +47,6 @@ export function MessageItem({ m, busy, last, onEdit, onRegenerate }: {
   const streaming = m.status === "streaming";
   return (
     <div>
-      {m.model && <div className="mb-1 text-xs font-bold text-accent">{m.model}</div>}
       <div className={`prose-chat ${streaming ? "typing" : ""}`} aria-live={last ? "polite" : "off"}>
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}
           // Images are dropped: a model-written image URL could leak chat text to another server.
