@@ -50,13 +50,21 @@ async def _sse(response: httpx.Response) -> AsyncIterator[dict]:
 
 async def stream_openai(client, base_url, key, model, messages, max_tokens):
     body = {"model": model, "messages": messages, "stream": True}
-    # Sunbird supports OpenAI-style SSE but does not document stream_options.
-    if "api.sunbird.ai" not in base_url:
+    # Sunbird and Cloudflare do not need OpenAI's optional stream_options field.
+    if "api.sunbird.ai" not in base_url and "api.cloudflare.com" not in base_url:
         body["stream_options"] = {"include_usage": True}
     # OpenAI's own API renamed this field; most compatible servers still use max_tokens.
     body["max_completion_tokens" if "api.openai.com" in base_url else "max_tokens"] = max_tokens
-    async with client.stream("POST", f"{base_url}/chat/completions", json=body,
-                             headers={"Authorization": f"Bearer {key}"}) as r:
+
+    headers = {"Authorization": f"Bearer {key}"}
+    if "api.cloudflare.com" in base_url:
+        account_id = get_settings().cloudflare_account_id or os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+        if not account_id:
+            raise ProviderError("Cloudflare Account ID is missing from server configuration.")
+        base_url = base_url.replace("{account_id}", account_id)
+
+    async with client.stream("POST", f"{base_url.rstrip('/')}/chat/completions", json=body,
+                             headers=headers) as r:
         _check(r)
         async for event in _sse(r):
             if event.get("error"):
