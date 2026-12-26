@@ -13,7 +13,9 @@ PROVIDERS = [("groq", "Groq", "openai", "https://api.groq.com/openai/v1", "GROQ_
              ("sunbird", "Sunbird AI", "openai", "https://api.sunbird.ai/tasks", "SUNBIRD_API_KEY"),
              ("gemini", "Google Gemini", "gemini", "https://generativelanguage.googleapis.com/v1beta",
               "GEMINI_API_KEY"),
-             ("openai", "OpenAI", "openai", "https://api.openai.com/v1", "OPENAI_API_KEY")]
+             ("openai", "OpenAI", "openai", "https://api.openai.com/v1", "OPENAI_API_KEY"),
+             ("cloudflare", "Cloudflare Workers AI", "openai",
+              "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1", "CLOUDFLARE_API_TOKEN")]
 
 # provider, model id, label, category, input rate, output rate, priority
 MODELS = [("groq", "openai/gpt-oss-20b", "GPT-OSS 20B (Groq)", "fast", 1, 2, 10),
@@ -22,7 +24,11 @@ MODELS = [("groq", "openai/gpt-oss-20b", "GPT-OSS 20B (Groq)", "fast", 1, 2, 10)
           ("gemini", "gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite", "fast", 1, 3, 20),
           ("groq", "openai/gpt-oss-120b", "GPT-OSS 120B (Groq)", "reasoning", 2, 4, 10),
           ("gemini", "gemini-3.5-flash", "Gemini 3.5 Flash", "coding", 4, 18, 20),
-          ("gemini", "gemini-3.5-flash", "Gemini 3.5 Flash (research)", "research", 4, 18, 20)]
+          ("gemini", "gemini-3.5-flash", "Gemini 3.5 Flash (research)", "research", 4, 18, 20),
+          ("cloudflare", "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+           "Llama 3.3 70B (Cloudflare)", "reasoning", 2, 5, 15),
+          ("cloudflare", "@cf/qwen/qwen2.5-coder-32b-instruct",
+           "Qwen 2.5 Coder 32B (Cloudflare)", "coding", 2, 5, 15)]
 
 
 def seed(db: DB) -> None:
