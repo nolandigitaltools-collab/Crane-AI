@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from . import admin, api
 from .config import get_settings
@@ -35,9 +36,28 @@ async def guard(request: Request, call_next):
     return response
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "Crane AI API",
+        "status": "operational",
+        "health_check": "/health",
+    }
+
+
+@app.get("/health")
 @app.get("/api/health")
 def health():
-    return {"ok": True}
+    # Keep the existing /api/health URL working while exposing /health for Render.
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+        return {"ok": True, "service": "Crane AI API", "database": "connected"}
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={"ok": False, "service": "Crane AI API", "database": "unavailable"},
+        )
 
 
 app.include_router(api.router)
