@@ -18,7 +18,7 @@ PROVIDERS = [("groq", "Groq", "openai", "https://api.groq.com/openai/v1", "GROQ_
 # provider, model id, label, category, input rate, output rate, priority
 MODELS = [("groq", "openai/gpt-oss-20b", "GPT-OSS 20B (Groq)", "fast", 1, 2, 10),
           ("sunbird", "sunflower-9b", "Sunflower 9B (African Languages)", "african", 1, 2, 5),
-          ("sunbird", "sunflower-14b", "Sunflower 14B (Ugandan Languages)", "african", 2, 4, 6),
+          ("sunbird", "sunflower-14b", "Sunflower 14B (Ugandan Languages)", "african_14b", 2, 4, 6),
           ("gemini", "gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite", "fast", 1, 3, 20),
           ("groq", "openai/gpt-oss-120b", "GPT-OSS 120B (Groq)", "reasoning", 2, 4, 10),
           ("gemini", "gemini-3.5-flash", "Gemini 3.5 Flash", "coding", 4, 18, 20),
