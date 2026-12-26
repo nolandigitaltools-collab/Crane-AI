@@ -49,8 +49,10 @@ async def _sse(response: httpx.Response) -> AsyncIterator[dict]:
 
 
 async def stream_openai(client, base_url, key, model, messages, max_tokens):
-    body = {"model": model, "messages": messages, "stream": True,
-            "stream_options": {"include_usage": True}}
+    body = {"model": model, "messages": messages, "stream": True}
+    # Sunbird supports OpenAI-style SSE but does not document stream_options.
+    if "api.sunbird.ai" not in base_url:
+        body["stream_options"] = {"include_usage": True}
     # OpenAI's own API renamed this field; most compatible servers still use max_tokens.
     body["max_completion_tokens" if "api.openai.com" in base_url else "max_tokens"] = max_tokens
     async with client.stream("POST", f"{base_url}/chat/completions", json=body,
