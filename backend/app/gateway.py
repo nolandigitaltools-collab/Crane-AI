@@ -15,7 +15,7 @@ from .models import (AIModel, AIProvider, Conversation, CreditWallet, File, Mess
 log = logging.getLogger("crane.gateway")
 
 CATEGORIES = {"auto": "Crane Auto", "reasoning": "Reasoning", "fast": "Fast", "coding": "Coding",
-              "research": "Research", "african": "African Intelligence"}
+              "research": "Research", "african": "African Intelligence (67 languages)", "african_14b": "African Intelligence (Ugandan languages)"}
 
 BASE_PROMPT = "You are Crane AI, an assistant built in Uganda. Be accurate and say when you are unsure."
 MODULE_PROMPTS = {
