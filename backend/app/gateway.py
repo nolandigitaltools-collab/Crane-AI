@@ -1,0 +1,225 @@
+"""The AI gateway: model choice, credit reservation, streaming, settlement."""
+import json
+import logging
+from datetime import timedelta
+
+from fastapi import HTTPException
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session as DB
+
+from . import credits, providers
+from .db import SessionLocal
+from .models import (AIModel, AIProvider, Conversation, CreditWallet, File, Message, UsageRecord,
+                     User, now)
+
+log = logging.getLogger("crane.gateway")
+
+CATEGORIES = {"auto": "Crane Auto", "reasoning": "Reasoning", "fast": "Fast", "coding": "Coding",
+              "research": "Research", "african": "African Intelligence"}
+
+BASE_PROMPT = "You are Crane AI, an assistant built in Uganda. Be accurate and say when you are unsure."
+MODULE_PROMPTS = {
+    "chat": "",
+    "research": "Help with research. Structure reports clearly. You cannot browse the web, so never invent sources.",
+    "study": "Act as a patient tutor. Use Ugandan curriculum context (PLE, UCE, UACE) when relevant and offer practice questions. Do not claim to quote official syllabi.",
+    "business": "Help Ugandan businesses with plans, marketing, documents and customer messages. Amounts are in UGX unless told otherwise.",
+    "translate": "Translate between English and Luganda, preserving meaning and tone. Flag anything you are unsure of.",
+}
+HISTORY_CHARS = 60_000
+
+
+def available_models(db: DB) -> list[tuple[AIModel, AIProvider]]:
+    rows = db.execute(select(AIModel, AIProvider).join(AIProvider, AIModel.provider_id == AIProvider.id)
+                      .where(AIModel.enabled, AIProvider.enabled)
+                      .order_by(AIModel.priority, AIModel.label)).all()
+    return [(m, p) for m, p in rows if providers.api_key(p.api_key_env)]
+
+
+def choose_model(db: DB, selection: str, prompt: str) -> tuple[AIModel, AIProvider]:
+    models = available_models(db)
+    if not models:
+        raise HTTPException(503, "No AI provider is configured yet. Add an API key on the server.")
+    if selection == "auto":
+        text = prompt.lower()
+        if "```" in text or any(w in text for w in ("code", "python", "javascript", "bug", "function", "sql")):
+            wanted = "coding"
+        elif len(text) > 600 or any(w in text for w in ("analyse", "analyze", "prove", "compare", "calculate")):
+            wanted = "reasoning"
+        else:
+            wanted = "fast"
+        # If nothing is connected for that category, fall back to the closest one.
+        for category in (wanted, "reasoning" if wanted == "coding" else "fast"):
+            for model, provider in models:
+                if model.category == category:
+                    return model, provider
+        return models[0]
+    # An explicit choice is honoured or refused, never silently swapped.
+    for model, provider in models:
+        if selection in (model.id, model.category):
+            return model, provider
+    raise HTTPException(503, "That model is not available right now. Choose another one.")
+
+
+def estimate_tokens(text: str) -> int:
+    return len(text) // 3 + 1
+
+
+def settle(db: DB, usage_id: str, input_tokens: int, output_tokens: int, status: str, estimated: bool):
+    """Turn a reservation into the real charge. Safe to call more than once."""
+    record = db.scalar(select(UsageRecord).where(UsageRecord.id == usage_id).with_for_update())
+    if not record or record.status != "pending":
+        return
+    model = db.get(AIModel, record.model_id) if record.model_id else None
+    charge = credits.cost(input_tokens, output_tokens, model.input_rate, model.output_rate) if model else 0
+    charge = min(charge, record.credits)  # never exceed what was reserved
+    if record.credits - charge:
+        credits.apply(db, record.user_id, record.credits - charge, "refund", f"settle:{record.id}")
+    record.credits, record.status, record.estimated = charge, status, estimated
+    record.input_tokens, record.output_tokens = input_tokens, output_tokens
+    if model:
+        record.cost_usd = (input_tokens * model.input_cost_usd + output_tokens * model.output_cost_usd) / 1e6
+
+
+def release_stale(db: DB, user_id: str) -> None:
+    """Refund reservations left behind by a crash or a dropped request."""
+    stale = db.scalars(select(UsageRecord.id).where(
+        UsageRecord.user_id == user_id, UsageRecord.status == "pending",
+        UsageRecord.created_at < now() - timedelta(minutes=10))).all()
+    for usage_id in stale:
+        settle(db, usage_id, 0, 0, "abandoned", False)
+
+
+def prepare(db: DB, user: User, conversation: Conversation, content: str | None, selection: str,
+            edit_message_id: str | None, regenerate: bool, file_ids: list[str]) -> dict:
+    """Validate everything, save the user message and reserve credits in one transaction."""
+    db.execute(select(Conversation).where(Conversation.id == conversation.id).with_for_update())
+    credits.renew_if_due(db, user.id)
+    release_stale(db, user.id)
+    history = list(db.scalars(select(Message).where(Message.conversation_id == conversation.id)
+                              .order_by(Message.position)))
+    if any(m.status == "streaming" and m.created_at > now() - timedelta(minutes=3) for m in history):
+        raise HTTPException(409, "A reply is still being written in this chat.")
+
+    if regenerate:
+        if len(history) < 2 or history[-1].role != "assistant":
+            raise HTTPException(400, "There is no reply to regenerate.")
+        db.delete(history.pop())
+        prompt = history[-1].content
+    else:
+        if not content or not content.strip():
+            raise HTTPException(422, "Write a message first.")
+        prompt = content.strip()
+        carried: list[File] = []
+        if edit_message_id:
+            target = next((m for m in history if m.id == edit_message_id and m.role == "user"), None)
+            if not target:
+                raise HTTPException(404, "Message not found")
+            carried = list(db.scalars(select(File).where(File.message_id == target.id)))
+            for f in carried:
+                f.message_id = None
+            db.flush()
+            db.execute(delete(Message).where(Message.conversation_id == conversation.id,
+                                             Message.position >= target.position))
+            history = [m for m in history if m.position < target.position]
+        message = Message(conversation_id=conversation.id, role="user", content=prompt,
+                          position=(history[-1].position + 1) if history else 0)
+        db.add(message)
+        db.flush()
+        files = list(db.scalars(select(File).where(File.id.in_(file_ids), File.user_id == user.id,
+                                                   File.message_id.is_(None)))) if file_ids else []
+        if len(files) != len(set(file_ids)):
+            raise HTTPException(404, "Attachment not found")
+        for f in files + carried:
+            f.message_id = message.id
+        db.flush()
+        history.append(message)
+        if conversation.title == "New chat":
+            conversation.title = prompt.splitlines()[0][:60]
+
+    model, provider = choose_model(db, selection, prompt)
+
+    system = f"{BASE_PROMPT} {MODULE_PROMPTS.get(conversation.module, '')}".strip()
+    sent, size = [], 0
+    for m in reversed(history):
+        text = m.content
+        for f in db.scalars(select(File).where(File.message_id == m.id)):
+            text += f"\n\n[Attached file: {f.name}]\n{f.text}"
+        if sent and size + len(text) > HISTORY_CHARS:
+            break
+        size += len(text)
+        sent.append({"role": m.role, "content": text})
+    sent.append({"role": "system", "content": system})
+    sent.reverse()
+
+    input_estimate = sum(estimate_tokens(m["content"]) for m in sent)
+    available = db.scalar(select(CreditWallet.balance).where(CreditWallet.user_id == user.id).with_for_update())
+    # Cap the reply to what the wallet can pay for.
+    affordable = (available * 1000 - input_estimate * model.input_rate) // max(model.output_rate, 1)
+    max_tokens = min(model.max_output_tokens, affordable)
+    if max_tokens < 128:
+        raise HTTPException(402, "Not enough credits for this request. Upgrade or start a shorter chat.")
+    reserve = credits.cost(input_estimate, max_tokens, model.input_rate, model.output_rate)
+
+    record = UsageRecord(user_id=user.id, model_id=model.id, model_label=model.label,
+                         credits=reserve, status="pending")
+    reply = Message(conversation_id=conversation.id, role="assistant", content="", status="streaming",
+                    model_label=model.label, position=history[-1].position + 1)
+    db.add_all([record, reply])
+    db.flush()
+    try:
+        credits.apply(db, user.id, -reserve, "usage", f"reserve:{record.id}")
+    except credits.InsufficientCredits:
+        raise HTTPException(402, "Not enough credits for this request.")
+    conversation.updated_at = now()
+    job = {"usage_id": record.id, "reply_id": reply.id, "messages": sent, "max_tokens": max_tokens,
+           "kind": provider.kind, "base_url": provider.base_url, "key_env": provider.api_key_env,
+           "model": model.model_id, "label": model.label, "input_estimate": input_estimate}
+    db.commit()
+    return job
+
+
+def _event(data: dict) -> str:
+    return f"data: {json.dumps(data)}\n\n"
+
+
+async def run(job: dict):
+    parts: list[str] = []
+    usage, status, error = None, "stopped", None
+    try:
+        yield _event({"type": "start", "message_id": job["reply_id"], "model": job["label"]})
+        async for item in providers.stream(job["kind"], job["base_url"], providers.api_key(job["key_env"]),
+                                           job["model"], job["messages"], job["max_tokens"]):
+            if isinstance(item, providers.Usage):
+                usage = item
+            else:
+                parts.append(item.text)
+                yield _event({"type": "delta", "text": item.text})
+        if parts:
+            status = "complete"
+        else:
+            status, error = "error", "The model returned an empty reply."
+    except providers.ProviderError as exc:
+        status, error = "error", str(exc)
+    except Exception:
+        log.exception("gateway failure")  # no prompt content is logged
+        status, error = "error", "Something went wrong while generating the reply."
+    finally:
+        finish(job, "".join(parts), usage, status, error)
+    if error:
+        yield _event({"type": "error", "message": error})
+    else:
+        yield _event({"type": "done"})
+
+
+def finish(job: dict, text: str, usage, status: str, error: str | None) -> None:
+    with SessionLocal() as db:
+        reply = db.get(Message, job["reply_id"])
+        if reply:
+            reply.content, reply.status = text, status
+        if usage:
+            settle(db, job["usage_id"], usage.input_tokens, usage.output_tokens, status, False)
+        elif text or status == "stopped":
+            settle(db, job["usage_id"], job["input_estimate"], estimate_tokens(text), status, True)
+        else:
+            settle(db, job["usage_id"], 0, 0, status, False)
+        db.commit()
