@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     groq_api_key: str = ""
     sunbird_api_key: str = ""
+    cloudflare_api_token: str = ""
+    cloudflare_account_id: str = ""
     payments_sandbox_secret: str = ""
     session_days: int = 14
 
