@@ -139,6 +139,10 @@ def prepare(db: DB, user: User, conversation: Conversation, content: str | None,
     model, provider = choose_model(db, selection, prompt)
 
     system = f"{BASE_PROMPT} {MODULE_PROMPTS.get(conversation.module, '')}".strip()
+    if provider.id == "sunbird":
+        system += (" You are Crane AI's African-language assistant. Understand and respond naturally in the "
+                   "language used by the user, including supported Ugandan languages. Preserve local meaning, "
+                   "names and context. If unsure which language is being used, ask briefly rather than guessing.")
     sent, size = [], 0
     for m in reversed(history):
         text = m.content
