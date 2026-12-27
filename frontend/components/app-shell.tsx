@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { const t = setTimeout(refresh, 200); return () => clearTimeout(t); }, [refresh]);
   useEffect(() => setOpen(false), [path]);
 
-  if (!me) return <div className="grid h-dvh place-items-center text-muted">{error || "Loading Crane AI…"}</div>;
+  if (!me) return <div className="grid h-dvh place-items-center text-muted">{error || "Loading Crested Crane AI…"}</div>;
 
   async function logout() {
     await api("/auth/logout", "POST");
