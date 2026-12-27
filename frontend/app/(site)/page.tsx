@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Demo } from "@/components/demo";
+import { CraneLoader } from "@/components/crane-loader";
 import { Capabilities, FAQ, Heading, ModelList, Pricing } from "@/components/marketing";
 
 const wrap = "mx-auto max-w-6xl px-4";
