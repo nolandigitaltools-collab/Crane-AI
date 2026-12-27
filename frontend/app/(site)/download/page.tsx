@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const artifactUrl = "https://github.com/nolandigitaltools-collab/Crane-AI/actions/runs/52075106252";
+const apkUrl = "/downloads/crested-crane-ai.apk";
 
 export default function DownloadPage() {
   return (
@@ -11,15 +11,15 @@ export default function DownloadPage() {
         <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
           Get the Android test app and access Crested Crane AI from your phone.
         </p>
-        <a href={artifactUrl} target="_blank" rel="noreferrer" className="btn mt-8 inline-flex bg-accent px-6 py-3 text-white hover:opacity-90">
-          Download Android APK <span aria-hidden="true">↗</span>
+        <a href={apkUrl} target="_blank" rel="noreferrer" className="btn mt-8 inline-flex bg-accent px-6 py-3 text-white hover:opacity-90">
+          Download Android APK <span aria-hidden="true">↓</span>
         </a>
         <div className="mt-8 rounded-2xl border border-line bg-background p-5">
           <h2 className="font-semibold">How to install</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
-            <li>Open the download page and find the <strong>crested-crane-ai-debug-apk</strong> artifact.</li>
-            <li>Download the ZIP file, then open it in your phone's Files app and extract it.</li>
-            <li>Tap <strong>app-debug.apk</strong> and follow Android's installation prompts.</li>
+            <li>Tap <strong>Download Android APK</strong>.</li>
+            <li>When the download finishes, open the APK from your phone's Downloads folder.</li>
+            <li>Follow Android's installation prompts to install Crested Crane AI.</li>
           </ol>
         </div>
         <p className="mt-5 text-sm text-muted">
