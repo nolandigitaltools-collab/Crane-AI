@@ -28,7 +28,7 @@ def balance(client):
 
 def test_login_logout_and_wrong_password():
     c = signup()
-    assert c.get("/api/me").json()["credits"] == 100
+    assert c.get("/api/me").json()["credits"] == 50
     c.post("/api/auth/logout")
     assert c.get("/api/me").status_code == 401
     creds = {"email": "amina@example.com", "password": "nope-nope"}
@@ -43,7 +43,7 @@ def test_stream_persists_and_charges(fake_model):
     assert r.status_code == 200 and '"type": "done"' in r.text
     messages = c.get(f"/api/conversations/{cid}").json()["messages"]
     assert [(m["role"], m["content"]) for m in messages] == [("user", "hi"), ("assistant", "Hello there")]
-    assert balance(c) == 98  # 1000 in x1 + 500 out x2 = 2 credits
+    assert balance(c) == 48  # 1000 in x1 + 500 out x2 = 2 credits
     assert c.get("/api/usage").json()[0]["credits"] == 2
 
 
@@ -52,7 +52,7 @@ def test_provider_failure_refunds_in_full(fake_model):
     c = signup()
     r = send(c, new_chat(c), content="hi")
     assert "error (500)" in r.text
-    assert balance(c) == 100
+    assert balance(c) == 50
 
 
 def test_edit_and_regenerate_keep_order(fake_model):
@@ -114,16 +114,16 @@ def test_concurrent_deductions_never_overdraw():
     def spend(i):
         with SessionLocal() as db:
             try:
-                credits.apply(db, uid, -30, "usage", f"k{i}")
+                credits.apply(db, uid, -10, "usage", f"k{i}")
                 db.commit()
                 return True
             except credits.InsufficientCredits:
                 return False
 
     with ThreadPoolExecutor(8) as pool:
-        assert sum(pool.map(spend, range(8))) == 3
+        assert sum(pool.map(spend, range(8))) == 5
     with SessionLocal() as db:
-        assert db.get(CreditWallet, uid).balance == 10
+        assert db.get(CreditWallet, uid).balance == 0
 
 
 def test_same_key_applies_once():
@@ -152,7 +152,7 @@ def test_stopping_saves_partial_reply(fake_model):
     with SessionLocal() as db:
         reply = db.get(Message, job["reply_id"])
         assert (reply.content, reply.status) == ("Hello ", "stopped")
-    assert 90 < balance(c) < 100
+    assert 40 < balance(c) < 50
 
 
 def test_payment_needs_signature_and_matching_amount():
