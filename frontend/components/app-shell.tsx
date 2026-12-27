@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, Conversation, Me } from "@/lib/api";
 import { AppContext } from "./app-context";
 import { Logo } from "./logo";
+import { CraneLoader } from "./crane-loader";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
@@ -39,7 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { const t = setTimeout(refresh, 200); return () => clearTimeout(t); }, [refresh]);
   useEffect(() => setOpen(false), [path]);
 
-  if (!me) return <div className="grid h-dvh place-items-center text-muted">{error || "Loading Crested Crane AI…"}</div>;
+  if (!me) return <CraneLoader fullscreen label={error || "Loading your Crested Crane AI workspace…"} />;
 
   async function logout() {
     await api("/auth/logout", "POST");
