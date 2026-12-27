@@ -1,11 +1,75 @@
 "use client";
-import { ArrowUp, Paperclip, Plus, Square, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, Paperclip, Plus, Square, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { Draft } from "@/components/app-context";
 
 type Category = { id: string; label: string; available: boolean };
 type Attachment = { id: string; name: string };
+
+const ABOUT: Record<string, string> = {
+  auto: "Picks a suitable model for each message",
+  reasoning: "Longer thinking for harder problems",
+  fast: "Quick answers and drafting",
+  coding: "Programming help and debugging",
+  research: "Structured, research-style work",
+  african: "Ugandan and African languages",
+  african_14b: "Larger Ugandan-language model",
+};
+
+/** Model menu: a sheet from the bottom on phones, a small panel on wider screens. */
+function ModelPicker({ categories, model, setModel }: {
+  categories: Category[]; model: string; setModel: (m: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const list = categories.length ? categories : [{ id: "auto", label: "Crane Auto", available: true }];
+  const usable = (c: Category) => c.available || c.id === "auto";
+  const current = list.find((c) => c.id === model) ?? list[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  const row = (c: Category) => (
+    <button key={c.id} type="button" role="menuitemradio" aria-checked={c.id === model} disabled={!usable(c)}
+      onClick={() => { setModel(c.id); setOpen(false); }}
+      className={`flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-ink/5 disabled:opacity-45 ${c.id === model ? "bg-ink/10" : ""}`}>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold text-ink">{c.label}</span>
+        <span className="block text-xs text-muted">{ABOUT[c.id]}</span>
+      </span>
+      {c.id === model && <Check size={18} className="shrink-0 text-accent" />}
+    </button>
+  );
+  const later = list.filter((c) => !usable(c));
+
+  return (
+    <div className="order-0 mr-auto basis-full md:relative md:order-3 md:mr-0 md:basis-auto">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={`Model: ${current.label}`}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-muted hover:bg-ink/5 md:min-h-10 md:text-sm">
+        {current.label}<ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <>
+          <button type="button" aria-label="Close model menu" tabIndex={-1} onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-black/50 md:bg-transparent" />
+          <div role="menu" aria-label="Choose a model"
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-t-3xl border border-line bg-surface p-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:absolute md:inset-x-auto md:bottom-full md:left-0 md:mb-2 md:max-h-96 md:w-80 md:rounded-2xl md:pb-3">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line md:hidden" />
+            <p className="px-3 pb-1 text-xs font-bold text-muted">Choose a model</p>
+            {list.filter(usable).map(row)}
+            {later.length > 0 && <p className="mt-2 border-t border-line px-3 pb-1 pt-3 text-xs font-bold text-muted">Not available yet</p>}
+            {later.map(row)}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function Composer({ onSend, onStop, busy, model, setModel, text, setText }: {
   onSend: (d: Draft) => Promise<boolean>; onStop?: () => void; busy: boolean;
@@ -85,14 +149,7 @@ export function Composer({ onSend, onStop, busy, model, setModel, text, setText 
             <Plus size={22} className="md:hidden" />
             <Paperclip size={18} className="hidden md:block" />
           </button>
-          <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)}
-            className="order-0 mr-auto min-h-8 min-w-0 basis-full rounded-lg bg-surface px-1 text-xs font-semibold text-muted md:order-3 md:mr-0 md:min-h-10 md:max-w-48 md:basis-auto md:px-2 md:text-sm">
-            {(categories.length ? categories : [{ id: "auto", label: "Crane Auto", available: true }]).map((c) => (
-              <option key={c.id} value={c.id} disabled={!c.available && c.id !== "auto"}>
-                {c.label}{!c.available && c.id !== "auto" ? " (not available yet)" : ""}
-              </option>
-            ))}
-          </select>
+          <ModelPicker categories={categories} model={model} setModel={setModel} />
           <span className="order-4 ml-auto hidden text-xs text-muted md:block">Enter to send, Shift+Enter for a new line</span>
           {busy && onStop ? (
             <button className="btn btn-gold order-5 !size-11 shrink-0 !rounded-full !px-0 md:ml-2" onClick={onStop} aria-label="Stop generating">
