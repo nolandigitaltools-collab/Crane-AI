@@ -11,7 +11,7 @@ on:
       - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk
@@ -59,6 +59,20 @@ jobs:
       - name: Build debug APK
         working-directory: frontend/android
         run: ./gradlew assembleDebug
+
+      - name: Publish APK to website
+        run: |
+          mkdir -p frontend/public/downloads
+          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk frontend/public/downloads/crested-crane-ai.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/downloads/crested-crane-ai.apk
+          if git diff --cached --quiet; then
+            echo "APK is already up to date."
+          else
+            git commit -m "Publish latest Crested Crane AI Android APK"
+            git push
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
