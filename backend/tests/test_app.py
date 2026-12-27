@@ -93,7 +93,7 @@ def test_attachment_reaches_model(fake_model):
 def test_unavailable_choice_is_refused_not_swapped(fake_model):
     c = signup()
     r = send(c, new_chat(c), content="hi", model="african")
-    assert r.status_code == 503 and balance(c) == 100
+    assert r.status_code == 503 and balance(c) == 50
 
 
 def test_no_credits(fake_model):
@@ -183,7 +183,7 @@ def test_admin_is_protected_and_can_manage():
     body = {"credit_adjustment": 50, "request_id": "abc"}
     c.patch(f"/api/admin/users/{target['id']}", json=body)
     c.patch(f"/api/admin/users/{target['id']}", json=body)
-    assert balance(other) == 150
+    assert balance(other) == 100
     bad = {"id": "evil", "name": "x", "kind": "openai", "base_url": "https://example.com",
            "api_key_env": "DATABASE_URL"}
     assert c.put("/api/admin/providers/evil", json=bad).status_code == 422
