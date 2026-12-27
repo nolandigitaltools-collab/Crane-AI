@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     cloudflare_account_id: str = ""
     payments_sandbox_secret: str = ""
     session_days: int = 14
+    brevo_api_key: str = ""
+    mail_from: str = ""
+    app_url: str = "https://crane-ai-web.onrender.com"
 
 
 @lru_cache
