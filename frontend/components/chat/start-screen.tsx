@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, Conversation } from "@/lib/api";
 import { Draft, putDraft, useApp } from "@/components/app-context";
 import { Composer } from "./composer";
@@ -15,6 +15,15 @@ export function StartScreen({ module, title, intro, suggestions }: {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  // A question typed on the landing page waits here until the visitor reaches the chat.
+  useEffect(() => {
+    if (module !== "chat") return;
+    try {
+      const saved = sessionStorage.getItem("crane_prompt");
+      if (saved) { setText(saved); sessionStorage.removeItem("crane_prompt"); }
+    } catch { /* storage blocked */ }
+  }, [module]);
 
   async function start(draft: Draft) {
     setBusy(true);
