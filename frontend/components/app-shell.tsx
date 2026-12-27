@@ -1,6 +1,6 @@
 "use client";
 import { BookOpen, Briefcase, CreditCard, FlaskConical, History, Languages, LogOut, Menu, Plus, Search,
-  Settings, Shield, X } from "lucide-react";
+  Settings, Shield, SquarePen, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={{ me, conversations, refresh }}>
-      <div className="flex h-dvh overflow-hidden">
+      <div className="flex h-dvh overflow-hidden overscroll-none [-webkit-tap-highlight-color:transparent]">
         {open && <button className="fixed inset-0 z-30 bg-black/60 md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-line bg-surface p-3 transition-transform md:static md:visible md:translate-x-0 ${open ? "translate-x-0" : "invisible -translate-x-full"}`}>
           <div className="flex items-center justify-between">
@@ -89,10 +89,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-line p-2 md:hidden">
+          <div className="flex items-center gap-2 p-2 pt-[max(.5rem,env(safe-area-inset-top))] md:hidden">
             <button className="icon-btn" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={20} /></button>
-            <Logo href="/app" />
-            <Link href="/app" className="icon-btn ml-auto" aria-label="New chat"><Plus size={20} /></Link>
+            <span className="min-w-0 flex-1 truncate text-center font-display text-base font-semibold">Crested Crane AI</span>
+            <Link href="/app" className="icon-btn" aria-label="New chat"><SquarePen size={20} /></Link>
           </div>
           {children}
         </main>
