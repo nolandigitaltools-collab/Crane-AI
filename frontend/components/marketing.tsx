@@ -20,7 +20,7 @@ export const MODEL_CATEGORIES = [
 ];
 
 export const FAQ = [
-  ["Does Crane AI have its own model?", "No. Crane AI connects you to models from established AI providers through one interface."],
+  ["Does Crested Crane AI have its own model?", "No. Crested Crane AI connects you to models from established AI providers through one interface."],
   ["What is a credit?", "Credits measure usage. Longer messages and stronger models use more. Your Usage page shows every request."],
   ["Can I pay with mobile money?", "MTN Mobile Money, Airtel Money and card payments are being prepared and are not open yet."],
   ["Where does my text go?", "Your messages are stored in your account and sent to the AI provider that serves the model you use."],
