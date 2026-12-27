@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session as DB
 
 from .models import AIModel, AIProvider, Plan
 
-PLANS = [("free", "Free", 0, 100), ("student", "Student", 5000, 1000),
+PLANS = [("free", "Free", 0, 50), ("student", "Student", 5000, 1000),
          ("plus", "Plus", 15000, 3500), ("pro", "Pro", 35000, 9000),
          ("business", "Business", None, 0)]
 
