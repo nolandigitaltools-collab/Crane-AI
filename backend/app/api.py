@@ -71,6 +71,8 @@ def signup(body: Signup, request: Request, response: Response, db: DB = Depends(
 @router.post("/auth/login")
 def login(body: Login, request: Request, response: Response, db: DB = Depends(get_db)):
     security.rate_limit(f"login:{request.client.host}:{body.email.lower()}", 8, 300)
+    # The client address can be forged, so also cap attempts on the account itself.
+    security.rate_limit(f"login-account:{body.email.lower()}", 20, 900)
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     if not user or not security.verify_password(user.password_hash, body.password):
         raise HTTPException(401, "Wrong email or password")
