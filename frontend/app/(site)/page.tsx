@@ -38,6 +38,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="btn bg-[#edc978] text-[#21170e] hover:bg-[#f5d995]">Start chatting <span aria-hidden="true">↗</span></Link>
               <Link href="/models" className="btn border border-white/30 bg-white/10 text-white hover:bg-white/15">Explore models</Link>
+              <Link href="/download" className="btn border border-[#edc978]/60 bg-[#edc978]/15 text-[#edc978] hover:bg-[#edc978]/25">Download the App ↓</Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/65">
               <span>Built with African ambition</span><span aria-hidden="true">✳</span><span>Designed for everyday work</span>
