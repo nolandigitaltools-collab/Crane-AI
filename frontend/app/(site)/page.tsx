@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Demo } from "@/components/demo";
-import { CraneLoader } from "@/components/crane-loader";
+import { HeroChat } from "@/components/hero-chat";
 import { Capabilities, FAQ, Heading, ModelList, Pricing } from "@/components/marketing";
 
 const wrap = "mx-auto max-w-6xl px-4";
@@ -22,52 +21,23 @@ export default function Home() {
   return (
     <>
       <section className="culture-hero relative overflow-hidden">
-        <div className={`${wrap} relative grid items-center gap-12 py-16 lg:grid-cols-[1.02fr_.98fr] lg:py-24`}>
+        <div className={`${wrap} relative grid items-center gap-8 py-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-12 lg:py-20`}>
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white">
               <span className="h-2 w-2 rounded-full bg-[#e8bd63]" />
               MADE IN UGANDA · OPEN TO THE WORLD
             </div>
-            <p className="mt-7 text-sm font-bold uppercase tracking-[.24em] text-[#edc978]">Tukwanirizza — welcome</p>
-            <h1 className="mt-3 max-w-2xl font-display text-5xl leading-[1.02] text-white sm:text-6xl lg:text-7xl">
+            <h1 className="mt-4 max-w-2xl font-display text-4xl leading-[1.05] text-white sm:text-6xl lg:text-7xl">
               Intelligence that speaks <span className="text-[#edc978]">your world.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">
-              From Kampala to the world. Meet one home for powerful AI models, useful tools and ideas that move you forward — with African languages and local context in the conversation.
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
+              Meet your Crested Crane: one place to study, write, translate and plan. Free to start.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="btn bg-[#edc978] text-[#21170e] hover:bg-[#f5d995]">Start chatting <span aria-hidden="true">↗</span></Link>
-              <Link href="/models" className="btn border border-white/30 bg-white/10 text-white hover:bg-white/15">Explore models</Link>
-              <Link href="/download" className="btn border border-[#edc978]/60 bg-[#edc978]/15 text-[#edc978] hover:bg-[#edc978]/25">Download the App ↓</Link>
-            </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/65">
-              <span>Built with African ambition</span><span aria-hidden="true">✳</span><span>Designed for everyday work</span>
-            </div>
           </div>
-          <div className="relative">
-            <div className="culture-orbit absolute -inset-5 rounded-[2rem]" aria-hidden="true" />
-            <div className="relative rounded-[1.5rem] border border-white/15 bg-[#fffdf8] p-2 shadow-2xl shadow-black/30">
-              <div className="rounded-[1.1rem] bg-[#f5f0e5] p-4 sm:p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#84602b]">Crested Crane AI · Live ideas</p><p className="mt-1 font-display text-2xl text-[#211e19]">A world of answers.</p></div>
-                  <span className="rounded-full bg-[#e5eadc] px-3 py-1 text-xs font-bold text-[#38553b]">Ready to explore</span>
-                </div>
-                <div className="mt-5 rounded-xl border border-[#e5dcc9] bg-white p-4 shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8b7656]">You · Luganda</p>
-                  <p className="mt-2 text-lg font-semibold text-[#211e19]">Oli otya? Nnyamba ntegeere AI.</p>
-                  <p className="mt-1 text-sm text-[#777064]">How are you? Help me understand AI.</p>
-                </div>
-                <div className="ml-5 mt-3 rounded-xl bg-[#243c31] p-4 text-white shadow-sm sm:ml-10">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#edc978]">Crested Crane AI</p>
-                  <p className="mt-2 text-sm leading-6 text-white/90">Bulungi! AI ye tekinologiya eyamba kompyuta okuyiga n'okuddamu ebibuuzo.</p>
-                  <p className="mt-2 text-xs text-white/55">Ask in your language. Explore ideas without leaving your context.</p>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {["Luganda", "Kiswahili", "English", "More African languages"].map((language) => <span key={language} className="rounded-full border border-[#ded4c1] bg-[#fffdf8] px-3 py-1.5 text-xs font-semibold text-[#5d574c]">{language}</span>)}
-                </div>
-              </div>
-            </div>
-            <p className="mt-4 text-center text-xs tracking-wide text-white/55">Your ideas. Your language. Your next possibility.</p>
+          <div className="relative z-10"><HeroChat /></div>
+          <div className="relative z-10 flex flex-wrap gap-3 lg:col-span-2">
+            <Link href="/models" className="btn border border-white/30 bg-white/10 text-white hover:bg-white/15">Explore models</Link>
+            <Link href="/download" className="btn border border-[#edc978]/60 bg-[#edc978]/15 text-[#edc978] hover:bg-[#edc978]/25">Download the App ↓</Link>
           </div>
         </div>
       </section>
