@@ -16,7 +16,7 @@ export function SiteNav() {
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <Link href="/login" className="hidden px-2 text-sm font-semibold sm:block">Log in</Link>
-          <Link href="/signup" className="btn btn-gold !min-h-10">Start chatting</Link>
+          <Link href="/signup" className="btn btn-gold !min-h-10 whitespace-nowrap"><span className="sm:hidden">Chat</span><span className="hidden sm:inline">Start chatting</span></Link>
           <details className="relative md:hidden">
             <summary className="icon-btn list-none" aria-label="Menu"><Menu size={20} /></summary>
             <div className="card absolute right-0 top-12 flex w-48 flex-col !p-2">
