@@ -2,8 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 
 /** First gate only: the API checks the session and role on every request. */
 export function proxy(req: NextRequest) {
-  if (req.cookies.has("crane_session")) return NextResponse.next();
-  return NextResponse.redirect(new URL("/login", req.url));
+  const pathname = req.nextUrl.pathname;
+  const isAdminArea = pathname.startsWith("/admin") || pathname.startsWith("/parliament");
+
+  if (isAdminArea && !req.cookies.has("crane_session")) {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
+
+  // Keep the public URL as /parliament while reusing the existing admin pages.
+  if (pathname === "/parliament" || pathname.startsWith("/parliament/")) {
+    const target = req.nextUrl.clone();
+    target.pathname = pathname.replace(/^\/parliament(?=\/|$)/, "/admin");
+    return NextResponse.rewrite(target);
+  }
+
+  return NextResponse.next();
 }
 
-export const config = { matcher: ["/app/:path*", "/admin/:path*"] };
+export const config = { matcher: ["/app/:path*", "/admin/:path*", "/parliament/:path*", "/parliament"] };
