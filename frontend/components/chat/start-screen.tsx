@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api, Conversation } from "@/lib/api";
 import { Draft, putDraft, useApp } from "@/components/app-context";
 import { Composer } from "./composer";
+import icon from "@/app/icon.svg";
 
 export function StartScreen({ module, title, intro, suggestions }: {
   module: string; title: string; intro: string; suggestions: string[];
@@ -28,15 +29,21 @@ export function StartScreen({ module, title, intro, suggestions }: {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
-        <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center py-8">
-          <h1 className="font-display text-3xl sm:text-4xl">{title}</h1>
-          <p className="mt-2 text-muted">{intro}</p>
-          <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            {suggestions.map((s) => (
-              <button key={s} onClick={() => setText(s)} className="card !p-3 text-left text-sm hover:border-gold">{s}</button>
-            ))}
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 md:px-4">
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col md:justify-center md:py-8">
+          <div className="my-auto py-6 text-center md:my-0 md:py-0 md:text-left">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={icon.src} alt="" width={56} height={56} className="mx-auto mb-4 rounded-2xl md:hidden" />
+            <h1 className="font-display text-2xl md:text-4xl">{title}</h1>
+            <p className="mt-2 text-sm text-muted md:text-base">{intro}</p>
           </div>
+          {!text && (
+            <div className="flex shrink-0 snap-x gap-2 overflow-x-auto pb-2 md:mt-6 md:grid md:grid-cols-2 md:overflow-visible md:pb-0">
+              {suggestions.map((s) => (
+                <button key={s} onClick={() => setText(s)} className="card w-56 shrink-0 snap-start !p-3 text-left text-sm hover:border-gold md:w-auto">{s}</button>
+              ))}
+            </div>
+          )}
           {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
         </div>
       </div>

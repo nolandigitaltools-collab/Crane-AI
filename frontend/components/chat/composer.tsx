@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUp, Paperclip, Square, X } from "lucide-react";
+import { ArrowUp, Paperclip, Plus, Square, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { Draft } from "@/components/app-context";
@@ -59,9 +59,9 @@ export function Composer({ onSend, onStop, busy, model, setModel, text, setText 
         </p>
       )}
       {problem && <p role="alert" className="mb-2 text-sm text-danger">{problem}</p>}
-      <div className="rounded-2xl border border-cyan-400/30 bg-surface p-2 shadow-[0_0_18px_rgba(34,211,238,0.10),0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 focus-within:border-cyan-300/80 focus-within:shadow-[0_0_0_1px_rgba(34,211,238,0.22),0_0_24px_rgba(34,211,238,0.24),0_0_48px_rgba(34,211,238,0.12)]">
+      <div className="flex flex-wrap items-end gap-1 rounded-[1.75rem] md:rounded-2xl border border-cyan-400/30 bg-surface p-2 shadow-[0_0_18px_rgba(34,211,238,0.10),0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 focus-within:border-cyan-300/80 focus-within:shadow-[0_0_0_1px_rgba(34,211,238,0.22),0_0_24px_rgba(34,211,238,0.24),0_0_48px_rgba(34,211,238,0.12)]">
         {files.length > 0 && (
-          <div className="flex flex-wrap gap-2 px-1 pb-2">
+          <div className="flex basis-full flex-wrap gap-2 px-1 pb-2">
             {files.map((f) => (
               <span key={f.id} className="flex items-center gap-1 rounded-lg border border-line py-1 pl-2 text-xs">
                 <span className="max-w-40 truncate">{f.name}</span>
@@ -78,32 +78,31 @@ export function Composer({ onSend, onStop, busy, model, setModel, text, setText 
             if (e.key === "Enter" && !e.shiftKey && !touch && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
             if (e.key === "Escape") onStop?.();
           }}
-          className="w-full resize-none bg-transparent px-2 py-2 text-base outline-none focus-visible:outline-none" />
-        <div className="flex items-center gap-1">
+          className="order-2 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-base outline-none focus-visible:outline-none md:order-1 md:w-full md:flex-none md:basis-full md:px-2" />
           <input ref={picker} type="file" hidden accept=".txt,.md,.csv,.json,.py,.js,.ts,.html,.css,.sql"
             onChange={(e) => { attach(e.target.files?.[0]); e.target.value = ""; }} />
-          <button className="icon-btn" aria-label="Attach a text file" onClick={() => picker.current?.click()}>
-            <Paperclip size={18} />
+          <button className="icon-btn order-1 md:order-2" aria-label="Attach a text file" onClick={() => picker.current?.click()}>
+            <Plus size={22} className="md:hidden" />
+            <Paperclip size={18} className="hidden md:block" />
           </button>
           <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)}
-            className="min-h-10 min-w-0 rounded-lg bg-surface px-2 text-sm font-semibold text-muted">
+            className="order-0 mr-auto min-h-8 min-w-0 basis-full rounded-lg bg-surface px-1 text-xs font-semibold text-muted md:order-3 md:mr-0 md:min-h-10 md:max-w-48 md:basis-auto md:px-2 md:text-sm">
             {(categories.length ? categories : [{ id: "auto", label: "Crane Auto", available: true }]).map((c) => (
               <option key={c.id} value={c.id} disabled={!c.available && c.id !== "auto"}>
                 {c.label}{!c.available && c.id !== "auto" ? " (not available yet)" : ""}
               </option>
             ))}
           </select>
-          <span className="ml-auto hidden text-xs text-muted sm:block">Enter to send, Shift+Enter for a new line</span>
+          <span className="order-4 ml-auto hidden text-xs text-muted md:block">Enter to send, Shift+Enter for a new line</span>
           {busy && onStop ? (
-            <button className="btn btn-gold ml-auto !px-3 sm:ml-2" onClick={onStop} aria-label="Stop generating">
+            <button className="btn btn-gold order-5 !size-11 shrink-0 !rounded-full !px-0 md:ml-2" onClick={onStop} aria-label="Stop generating">
               <Square size={16} fill="currentColor" />
             </button>
           ) : (
-            <button className="btn btn-gold ml-auto !px-3 sm:ml-2" onClick={submit} aria-label="Send"
+            <button className="btn btn-gold order-5 !size-11 shrink-0 !rounded-full !px-0 md:ml-2" onClick={submit} aria-label="Send"
               disabled={!text.trim() || busy || sending}><ArrowUp size={18} /></button>
           )}
         </div>
-      </div>
       <p className="mt-1.5 text-center text-[11px] text-muted">
         Messages are processed by third-party AI providers. Check important answers.
       </p>
