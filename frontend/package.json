@@ -18,7 +18,9 @@
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/share": "^7.0.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -26,6 +28,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@capacitor/cli": "^7.4.3"
   }
 }
