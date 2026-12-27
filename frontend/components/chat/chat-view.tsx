@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Composer } from "./composer";
 import { MessageItem } from "./message-item";
 import { useChat } from "./use-chat";
+import { CraneLoader } from "@/components/crane-loader";
 
 export function ChatView({ id }: { id: string }) {
   const { messages, loading, busy, error, send, stop } = useChat(id);
@@ -35,7 +36,7 @@ export function ChatView({ id }: { id: string }) {
           follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}>
         <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-          {loading && <p className="text-muted">Loading conversation…</p>}
+          {loading && <CraneLoader label="Loading conversation…" />}
           {messages.map((m, i) => (
             <MessageItem key={m.id} m={m} busy={busy} last={i === messages.length - 1}
               onEdit={(content) => send({ content, model, edit_message_id: m.id, files: m.files })}
