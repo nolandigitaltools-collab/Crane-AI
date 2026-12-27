@@ -8,11 +8,22 @@ export function ChatView({ id }: { id: string }) {
   const { messages, loading, busy, error, send, stop } = useChat(id);
   const [model, setModel] = useState("auto");
   const [text, setText] = useState("");
+  const [showCrane, setShowCrane] = useState(false);
+  const [craneFlying, setCraneFlying] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
 
   useEffect(() => {
-    const el = scroller.current!;
+    if (busy) { setShowCrane(true); setCraneFlying(false); return; }
+    if (showCrane) {
+      setCraneFlying(true);
+      const timer = window.setTimeout(() => { setShowCrane(false); setCraneFlying(false); }, 750);
+      return () => window.clearTimeout(timer);
+    }
+  }, [busy, showCrane]);
+
+  useEffect(() => {
+    const el = scroller.current!
     if (follow.current) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
@@ -30,9 +41,9 @@ export function ChatView({ id }: { id: string }) {
               onEdit={(content) => send({ content, model, edit_message_id: m.id, files: m.files })}
               onRegenerate={() => send({ regenerate: true, model })} />
           ))}
-          {busy && messages[messages.length - 1]?.status !== "streaming" && (
+          {showCrane && (
             <div className="flex items-center gap-3 py-2" role="status" aria-live="polite">
-              <img src="/crane-loading.gif" alt="Crested Crane mascot walking and taking flight" className="h-[76px] w-[86px] object-contain" />
+              <img src="/crane-loading.gif" alt="Crested Crane mascot walking and taking flight" className={`h-[76px] w-[86px] object-contain transition-all duration-700 ease-in ${craneFlying ? "-translate-y-16 translate-x-12 scale-50 opacity-0" : "translate-x-0 translate-y-0 opacity-100"}`} />
               <span className="text-sm text-muted">Crested Crane is thinking…</span>
             </div>
           )}
