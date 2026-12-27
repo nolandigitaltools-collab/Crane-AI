@@ -59,7 +59,7 @@ export function Composer({ onSend, onStop, busy, model, setModel, text, setText 
         </p>
       )}
       {problem && <p role="alert" className="mb-2 text-sm text-danger">{problem}</p>}
-      <div className="rounded-2xl border border-line bg-surface p-2 shadow-lg shadow-black/5 focus-within:border-gold">
+      <div className="rounded-2xl border border-cyan-400/30 bg-surface p-2 shadow-[0_0_18px_rgba(34,211,238,0.10),0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 focus-within:border-cyan-300/80 focus-within:shadow-[0_0_0_1px_rgba(34,211,238,0.22),0_0_24px_rgba(34,211,238,0.24),0_0_48px_rgba(34,211,238,0.12)]">
         {files.length > 0 && (
           <div className="flex flex-wrap gap-2 px-1 pb-2">
             {files.map((f) => (
