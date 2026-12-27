@@ -30,6 +30,12 @@ export function ChatView({ id }: { id: string }) {
               onEdit={(content) => send({ content, model, edit_message_id: m.id, files: m.files })}
               onRegenerate={() => send({ regenerate: true, model })} />
           ))}
+          {busy && messages[messages.length - 1]?.status !== "streaming" && (
+            <div className="flex items-center gap-3 py-2" role="status" aria-live="polite">
+              <img src="/crane-loading.gif" alt="Crested Crane mascot walking and taking flight" className="h-[76px] w-[86px] object-contain" />
+              <span className="text-sm text-muted">Crested Crane is thinking…</span>
+            </div>
+          )}
           {error && <p role="alert" className="rounded-xl border border-crane p-3 text-sm text-danger">{error}</p>}
         </div>
       </div>
