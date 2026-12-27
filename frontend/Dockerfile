@@ -1,7 +1,7 @@
 FROM node:22-slim
 WORKDIR /srv
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm install
 COPY . .
 # Both values are baked in at build time
 ARG API_URL=http://api:8000
