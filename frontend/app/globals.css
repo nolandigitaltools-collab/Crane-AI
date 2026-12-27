@@ -18,6 +18,10 @@
 }
 body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* No outline box on typing fields: the cursor and a soft border show where you are. */
+input:not([type="checkbox"], [type="radio"]):focus-visible, textarea:focus-visible { outline: none; }
+.input { transition: border-color .2s ease; }
+.input:focus { border-color: color-mix(in srgb, var(--text) 35%, var(--line)); }
 button:not(:disabled), select, summary { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 
