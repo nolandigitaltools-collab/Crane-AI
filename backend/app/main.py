@@ -24,10 +24,16 @@ app = FastAPI(title="Crane AI API", lifespan=lifespan,
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    # CSRF defence on top of SameSite cookies: browser writes must come from our site.
+    # CSRF defence: allow the configured site origins and the public Render frontend.
     origin = request.headers.get("origin")
+    allowed_origins = {
+        item.strip().rstrip("/")
+        for item in get_settings().frontend_origin.split(",")
+        if item.strip()
+    }
+    allowed_origins.add("https://crane-ai-web.onrender.com")
     if request.method not in ("GET", "HEAD", "OPTIONS") and origin \
-            and origin not in get_settings().frontend_origin.split(","):
+            and origin.rstrip("/") not in allowed_origins:
         return JSONResponse({"detail": "Request blocked: unrecognised origin"}, 403)
     if int(request.headers.get("content-length") or 0) > 300_000:
         return JSONResponse({"detail": "Request too large"}, 413)
