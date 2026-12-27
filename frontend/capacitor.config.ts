@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "Crested Crane AI",
   webDir: "public",
   server: {
-    url: "https://crane-ai-web.onrender.com",
+    url: "https://crane-ai-web.onrender.com/app",
     cleartext: false,
     allowNavigation: ["crane-ai-web.onrender.com"],
   },
