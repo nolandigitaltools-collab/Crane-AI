@@ -47,7 +47,7 @@ export default function Home() {
             <div className="relative rounded-[1.5rem] border border-white/15 bg-[#fffdf8] p-2 shadow-2xl shadow-black/30">
               <div className="rounded-[1.1rem] bg-[#f5f0e5] p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#84602b]">Crane AI · Live ideas</p><p className="mt-1 font-display text-2xl text-[#211e19]">A world of answers.</p></div>
+                  <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#84602b]">Crested Crane AI · Live ideas</p><p className="mt-1 font-display text-2xl text-[#211e19]">A world of answers.</p></div>
                   <span className="rounded-full bg-[#e5eadc] px-3 py-1 text-xs font-bold text-[#38553b]">Ready to explore</span>
                 </div>
                 <div className="mt-5 rounded-xl border border-[#e5dcc9] bg-white p-4 shadow-sm">
@@ -56,7 +56,7 @@ export default function Home() {
                   <p className="mt-1 text-sm text-[#777064]">How are you? Help me understand AI.</p>
                 </div>
                 <div className="ml-5 mt-3 rounded-xl bg-[#243c31] p-4 text-white shadow-sm sm:ml-10">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#edc978]">Crane AI</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#edc978]">Crested Crane AI</p>
                   <p className="mt-2 text-sm leading-6 text-white/90">Bulungi! AI ye tekinologiya eyamba kompyuta okuyiga n'okuddamu ebibuuzo.</p>
                   <p className="mt-2 text-xs text-white/55">Ask in your language. Explore ideas without leaving your context.</p>
                 </div>
@@ -79,11 +79,11 @@ export default function Home() {
 
       <section className={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-20`}>
         <div><p className="eyebrow tracking-[.2em]">OUR INTRODUCTION</p><h2 className="mt-3 max-w-xl font-display text-4xl leading-tight sm:text-5xl">Technology should feel closer to home.</h2></div>
-        <div><p className="text-lg leading-8 text-muted">Crane AI is an AI workspace being built in Uganda for people with big questions and practical goals. We bring multiple AI models into one place, while making room for the languages, knowledge and everyday realities that shape life across Africa.</p><p className="mt-4 font-semibold text-accent">Tuli wamu — together, we move forward.</p></div>
+        <div><p className="text-lg leading-8 text-muted">Crested Crane AI is an AI workspace being built in Uganda for people with big questions and practical goals. We bring multiple AI models into one place, while making room for the languages, knowledge and everyday realities that shape life across Africa.</p><p className="mt-4 font-semibold text-accent">Tuli wamu — together, we move forward.</p></div>
       </section>
 
       <section className={`${wrap} py-12`}><Heading title="One workspace for real work" text="Learn, create, research and get things moving from one place." /><Capabilities /></section>
-      <section className={`${wrap} py-12`}><Heading eyebrow="Multi-model" title="The right model for the job" text="Choose a category or let Crane Auto decide. When you choose one, Crane AI never silently swaps it." /><ModelList /></section>
+      <section className={`${wrap} py-12`}><Heading eyebrow="Multi-model" title="The right model for the job" text="Choose a category or let Crane Auto decide. When you choose one, Crested Crane AI never silently swaps it." /><ModelList /></section>
       <section className={`${wrap} py-12`}><Heading title="Made for how you work" text="Useful AI should fit into real life — school, work, business and everything in between." />
         <div className="mt-8 grid gap-3 md:grid-cols-3">{USES.map(([n, t, q]) => (
           <div key={n} className="card culture-card"><h3 className="font-display text-xl">{n}</h3><p className="mt-2 text-sm text-muted">{t}</p><p className="mt-4 border-l-2 border-gold pl-3 text-sm">{q}</p></div>))}</div>
