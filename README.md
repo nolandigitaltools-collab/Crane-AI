@@ -105,7 +105,8 @@ for errors, and read `docker compose logs`. There is no error-tracking service y
 - Legal review of the privacy and terms drafts; registration with Uganda's Personal Data Protection Office.
 - PDF and Word attachments, and object storage (text files are stored in PostgreSQL).
 - Web browsing with citations, image generation, and shared workspaces (tables exist, no screens).
-- Redis: rate limits are held in memory, so run one API process.
+- Redis-backed Tavily search-result caching is enabled when `REDIS_URL` is configured. Search results are cached for 15 minutes; if Redis is unavailable, searches continue without caching. Set `REDIS_URL` to a managed Redis URL (for example, an Upstash Redis TLS URL) in Render. The local Docker Compose stack starts Redis automatically. AI-generated replies are deliberately not shared between users or cached, so personal conversation context and credit accounting remain correct.
+- Rate limits are still held in memory; use a shared rate-limit store before scaling to multiple API instances.
 - A content security policy.
 
 ## Choices that differ from the original brief
