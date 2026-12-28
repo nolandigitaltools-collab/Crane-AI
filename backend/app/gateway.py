@@ -1,21 +1,52 @@
 """The AI gateway: model choice, credit reservation, streaming, settlement."""
+import hashlib
 import json
 import logging
 import os
 
 import httpx
 from datetime import timedelta
+from redis.asyncio import Redis
 
 from fastapi import HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session as DB
 
 from . import credits, providers
+from .config import get_settings
 from .db import SessionLocal
 from .models import (AIModel, AIProvider, Conversation, CreditWallet, File, Message, UsageRecord,
                      User, now)
 
 log = logging.getLogger("crane.gateway")
+
+_cache: Redis | None = None
+TAVILY_CACHE_TTL = 900
+
+
+async def _get_cache() -> Redis | None:
+    """Return the optional shared Redis cache; never make Redis a request dependency."""
+    global _cache
+    redis_url = get_settings().redis_url.strip()
+    if not redis_url:
+        return None
+    if _cache is None:
+        _cache = Redis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=1,
+            socket_timeout=1,
+            health_check_interval=30,
+        )
+    return _cache
+
+
+async def close_cache() -> None:
+    """Close the Redis connection pool during application shutdown."""
+    global _cache
+    if _cache is not None:
+        await _cache.aclose()
+        _cache = None
 
 CATEGORIES = {"auto": "Crane Auto", "reasoning": "Reasoning", "fast": "Fast", "coding": "Coding",
               "research": "Research", "african": "African Intelligence (67 languages)", "african_14b": "African Intelligence (Ugandan languages)"}
@@ -224,21 +255,46 @@ async def add_tavily_context(job: dict) -> None:
     )
     if not user_query or not should_search_web(user_query, job.get("module", "chat")):
         return
+    query = " ".join(user_query[:1000].split())
+    cache_key = "crane:tavily:v1:" + hashlib.sha256(
+        json.dumps(
+            {"query": query.casefold(), "search_depth": "basic", "max_results": 4},
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+
+    payload = None
+    cache = await _get_cache()
+    if cache is not None:
+        try:
+            cached = await cache.get(cache_key)
+            if cached:
+                payload = json.loads(cached)
+                log.info("Tavily cache hit")
+        except Exception:
+            log.warning("Redis cache read failed; querying Tavily", exc_info=True)
+
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.post(
-                "https://api.tavily.com/search",
-                json={
-                    "api_key": api_key,
-                    "query": user_query[:1000],
-                    "search_depth": "basic",
-                    "max_results": 4,
-                    "include_answer": False,
-                    "include_raw_content": False,
-                },
-            )
-            response.raise_for_status()
-            payload = response.json()
+        if payload is None:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                response = await client.post(
+                    "https://api.tavily.com/search",
+                    json={
+                        "api_key": api_key,
+                        "query": query,
+                        "search_depth": "basic",
+                        "max_results": 4,
+                        "include_answer": False,
+                        "include_raw_content": False,
+                    },
+                )
+                response.raise_for_status()
+                payload = response.json()
+            if cache is not None:
+                try:
+                    await cache.set(cache_key, json.dumps(payload), ex=TAVILY_CACHE_TTL)
+                except Exception:
+                    log.warning("Redis cache write failed; continuing without cache", exc_info=True)
         results = payload.get("results", [])
         if not results:
             return
