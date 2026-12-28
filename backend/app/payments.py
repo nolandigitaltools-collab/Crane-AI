@@ -32,7 +32,7 @@ class SandboxGateway:
 
     def configured(self) -> bool:
         s = get_settings()
-        return s.environment != "production" and len(s.payments_sandbox_secret) >= 16
+        return not s.production and len(s.payments_sandbox_secret) >= 16
 
     def sign(self, body: bytes) -> str:
         return hmac.new(get_settings().payments_sandbox_secret.encode(), body, hashlib.sha256).hexdigest()
