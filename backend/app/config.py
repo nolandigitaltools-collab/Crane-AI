@@ -8,6 +8,7 @@ class Settings(BaseSettings):
 
     environment: str = "development"
     database_url: str = "postgresql+psycopg://crane:crane@localhost:5432/crane"
+    redis_url: str = ""
     frontend_origin: str = "http://localhost:3000"
     openai_api_key: str = ""
     gemini_api_key: str = ""
