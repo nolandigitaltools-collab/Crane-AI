@@ -4,7 +4,7 @@ from app.config import Settings
 from app.main import BodySizeLimitMiddleware
 
 
-def run_asgi(middleware, chunks):
+def run_asgi(middleware_class, chunks):
     sent = []
     pending = list(chunks)
 
@@ -30,20 +30,23 @@ def run_asgi(middleware, chunks):
 
     scope = {"type": "http", "method": "POST", "path": "/", "headers": []}
 
+    async def capture(message):
+        sent.append(message)
+
     async def go():
-        await middleware(app)(scope, receive, sent.append)
+        await middleware_class(app)(scope, receive, capture)
 
     asyncio.run(go())
     return sent
 
 
 def test_body_limit_counts_chunked_request_bytes_and_preserves_streaming():
-    middleware = BodySizeLimitMiddleware
-    ok = run_asgi(middleware(lambda *args: None, max_bytes=5), [b"ab", b"c", b"de"])
+    middleware = lambda app: BodySizeLimitMiddleware(app, max_bytes=5)
+    ok = run_asgi(middleware, [b"ab", b"c", b"de"])
     assert ok[0]["status"] == 200
     assert [item.get("body", b"") for item in ok[1:]] == [b"ab", b"cde"]
 
-    too_large = run_asgi(middleware(lambda *args: None, max_bytes=5), [b"abc", b"def"])
+    too_large = run_asgi(middleware, [b"abc", b"def"])
     assert too_large[0]["status"] == 413
     assert b"Request too large" in too_large[1]["body"]
 
