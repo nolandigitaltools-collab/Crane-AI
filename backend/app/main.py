@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
@@ -10,6 +10,60 @@ from .db import SessionLocal
 from .seed import seed
 
 
+MAX_REQUEST_BYTES = 300_000
+
+
+class BodySizeLimitMiddleware:
+    """Buffer request bodies up to the limit; pass responses through unchanged."""
+
+    def __init__(self, app, max_bytes: int = MAX_REQUEST_BYTES):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] != "http.request":
+                continue
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > self.max_bytes:
+                response = JSONResponse({"detail": "Request too large"}, status_code=413)
+                await response(scope, receive, send)
+                return
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                break
+
+        buffered = bytes(body)
+        first = True
+
+        async def replay_receive():
+            nonlocal first
+            if first:
+                first = False
+                return {"type": "http.request", "body": buffered, "more_body": False}
+            return await receive()
+
+        async def security_headers(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                headers.append((b"x-content-type-options", b"nosniff"))
+                if get_settings().production:
+                    headers.append((b"strict-transport-security",
+                                    b"max-age=31536000; includeSubDomains"))
+                message["headers"] = headers
+            await send(message)
+
+        await self.app(scope, replay_receive, security_headers)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     with SessionLocal() as db:
@@ -17,13 +71,15 @@ async def lifespan(_: FastAPI):
     yield
 
 
-production = get_settings().environment == "production"
+settings = get_settings()
 app = FastAPI(title="Crane AI API", lifespan=lifespan,
-              docs_url=None if production else "/docs", openapi_url=None if production else "/openapi.json")
+              docs_url=None if settings.production else "/docs",
+              openapi_url=None if settings.production else "/openapi.json")
+app.add_middleware(BodySizeLimitMiddleware)
 
 
 @app.middleware("http")
-async def guard(request: Request, call_next):
+async def guard(request, call_next):
     # CSRF defence: allow the configured site origins and the public Render frontend.
     origin = request.headers.get("origin")
     allowed_origins = {
@@ -35,11 +91,7 @@ async def guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "OPTIONS") and origin \
             and origin.rstrip("/") not in allowed_origins:
         return JSONResponse({"detail": "Request blocked: unrecognised origin"}, 403)
-    if int(request.headers.get("content-length") or 0) > 300_000:
-        return JSONResponse({"detail": "Request too large"}, 413)
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
+    return await call_next(request)
 
 
 @app.get("/")

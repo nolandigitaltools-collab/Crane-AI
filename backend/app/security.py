@@ -1,7 +1,7 @@
 import hashlib
 import secrets
 import time
-from collections import defaultdict, deque
+from collections import deque
 from datetime import timedelta
 
 from argon2 import PasswordHasher
@@ -62,14 +62,33 @@ def admin_user(user: User = Depends(current_user)) -> User:
 
 
 # Sliding-window limiter held in memory: correct for one server process.
-# Move to Redis before running several API instances.
-_hits: dict[str, deque] = defaultdict(deque)
+# Move to a shared store before running several API processes or instances.
+_hits: dict[str, deque[float]] = {}
+_calls = 0
+_MAX_WINDOW_SECONDS = 3600
 
 
 def rate_limit(key: str, limit: int, window: int = 60) -> None:
-    q, t = _hits[key], time.monotonic()
-    while q and q[0] <= t - window:
-        q.popleft()
+    global _calls
+    t = time.monotonic()
+    q = _hits.get(key)
+    if q is not None:
+        while q and q[0] <= t - window:
+            q.popleft()
+        if not q:
+            _hits.pop(key, None)
+            q = None
+
+    _calls += 1
+    if _calls % 64 == 0:
+        cutoff = t - _MAX_WINDOW_SECONDS
+        stale = [k for k, hits in _hits.items() if not hits or hits[-1] <= cutoff]
+        for stale_key in stale:
+            _hits.pop(stale_key, None)
+
+    if q is None:
+        q = deque()
+        _hits[key] = q
     if len(q) >= limit:
         raise HTTPException(429, "Too many requests. Please wait a minute.")
     q.append(t)

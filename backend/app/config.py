@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,10 @@ class Settings(BaseSettings):
     brevo_api_key: str = ""
     mail_from: str = ""
     app_url: str = "https://crane-ai-web.onrender.com"
+
+    @property
+    def production(self) -> bool:
+        return self.environment.lower() == "production" or "RENDER" in os.environ
 
 
 @lru_cache

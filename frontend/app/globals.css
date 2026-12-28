@@ -95,3 +95,6 @@ button:not(:disabled), select, summary { cursor: pointer; }
 .typing::after { content: ""; display: inline-block; width: .5rem; height: 1rem; margin-left: 2px;
   background: #d9af58; animation: blink 1s steps(2) infinite; vertical-align: text-bottom; }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* Keep accent-button labels readable in dark mode. */
+.dark .bg-accent { color: #111318; }
