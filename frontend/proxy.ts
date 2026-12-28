@@ -3,9 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 /** First gate only: the API checks the session and role on every request. */
 export function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
-  const isAdminArea = pathname.startsWith("/admin") || pathname.startsWith("/parliament");
+  const isProtected = pathname === "/app" || pathname.startsWith("/app/")
+    || pathname === "/admin" || pathname.startsWith("/admin/")
+    || pathname === "/parliament" || pathname.startsWith("/parliament/");
 
-  if (isAdminArea && !req.cookies.has("crane_session")) {
+  // Every matched application route requires a sign-in cookie.
+  if (isProtected && !req.cookies.has("crane_session")) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
@@ -19,4 +22,6 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/app/:path*", "/admin/:path*", "/parliament/:path*", "/parliament"] };
+export const config = {
+  matcher: ["/app", "/app/:path*", "/admin", "/admin/:path*", "/parliament", "/parliament/:path*"],
+};

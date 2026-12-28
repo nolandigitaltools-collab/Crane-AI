@@ -42,6 +42,9 @@ button:not(:disabled), select, summary { cursor: pointer; }
 .eyebrow { color: var(--accent-text); font-size: .875rem; font-weight: 700; }
 }
 
+/* Accent backgrounds use dark text in both themes for accessible contrast. */
+.dark .bg-accent { color: #111318; }
+
 .culture-hero {
   background:
     radial-gradient(ellipse at 78% 16%, rgba(217,175,88,.22), transparent 34%),
