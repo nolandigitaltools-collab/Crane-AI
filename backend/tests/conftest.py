@@ -47,6 +47,6 @@ def fake_model(monkeypatch):
 
 def signup(email="amina@example.com"):
     client = TestClient(app)
-    r = client.post("/api/auth/signup", json={"name": "Amina", "email": email, "password": "long-password"})
+    r = client.post("/api/auth/signup", json={"name": "Amina", "email": email, "password": "long-password", "terms_accepted": True})
     assert r.status_code == 201, r.text
     return client
