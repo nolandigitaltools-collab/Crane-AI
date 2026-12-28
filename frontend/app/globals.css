@@ -74,7 +74,7 @@ button:not(:disabled), select, summary { cursor: pointer; }
 .culture-band::after {
   content: ""; position: absolute; right: -5rem; bottom: -8rem; width: 22rem; height: 22rem;
   border: 1px solid rgba(237,201,120,.25); border-radius: 50%;
-  box-shadow: 0 0 0 18px rgba(237,201,88,.035), 0 0 0 38px rgba(237,201,120,.03), 0 0 0 60px rgba(237,201,120,.025);
+  box-shadow: 0 0 0 18px rgba(237,201,120,.035), 0 0 0 38px rgba(237,201,120,.03), 0 0 0 60px rgba(237,201,120,.025);
   pointer-events: none;
 }
 
