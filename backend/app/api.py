@@ -291,7 +291,7 @@ class Checkout(BaseModel):
 
 
 @router.post("/billing/checkout", status_code=201)
-def checkout(body: Checkout, user: User = Depends(security.current_user), db: DB = Depends(get_db)):
+def checkout(body: Checkout, user: User = Depends(security.admin_user), db: DB = Depends(get_db)):
     security.rate_limit(f"checkout:{user.id}", 10)
     if not payments.GATEWAYS["sandbox"].configured():
         raise HTTPException(503, "Online payments are not open yet")
