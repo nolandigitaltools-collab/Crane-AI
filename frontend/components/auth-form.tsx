@@ -48,7 +48,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         go("main");
         setNotice("Password changed. You can log in now.");
       } else {
-        await api(`/auth/${mode}`, "POST", data);
+        await api(`/auth/${mode}`, "POST", signup ? { ...data, terms_accepted: termsAccepted === "true" } : data);
         location.href = "/app";
         return;
       }
