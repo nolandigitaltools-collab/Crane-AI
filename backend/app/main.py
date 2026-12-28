@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import admin, api
+from . import admin, api, gateway
 from .config import get_settings
 from .db import SessionLocal
 from .seed import seed
@@ -14,7 +14,10 @@ from .seed import seed
 async def lifespan(_: FastAPI):
     with SessionLocal() as db:
         seed(db)
-    yield
+    try:
+        yield
+    finally:
+        await gateway.close_cache()
 
 
 production = get_settings().environment == "production"
