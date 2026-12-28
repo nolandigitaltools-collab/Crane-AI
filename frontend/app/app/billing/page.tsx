@@ -43,9 +43,9 @@ export default function Billing() {
             <p className="text-sm text-muted">{p.monthly_credits.toLocaleString()} credits a month</p>
             {p.id === me.plan.id ? <p className="mt-3 text-sm font-bold text-accent">Current plan</p>
               : RANK.indexOf(p.id) > RANK.indexOf(me.plan.id)
-                ? <button className="btn btn-gold mt-3" disabled={!billing.data?.sandbox}
+                ? me.role === "admin" && <button className="btn btn-gold mt-3" disabled={!billing.data?.sandbox}
                     onClick={() => run(() => api("/billing/checkout", "POST", { plan_id: p.id, method }),
-                      "Test payment created as PENDING.")}>Upgrade</button>
+                      "Sandbox test created as PENDING. Open Admin → Payments to simulate the result.")}>Test upgrade (admin)</button>
                 : <button className="btn btn-line mt-3"
                     onClick={() => run(() => api("/billing/downgrade", "POST", { plan_id: p.id }),
                       "Recorded. Your current plan stays until the period ends.")}>Downgrade at period end</button>}
