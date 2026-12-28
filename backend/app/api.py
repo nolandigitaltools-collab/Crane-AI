@@ -23,6 +23,7 @@ class Signup(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+    terms_accepted: bool
 
 
 class Login(BaseModel):
@@ -59,6 +60,8 @@ def me_payload(db: DB, user: User) -> dict:
 
 @router.post("/auth/signup", status_code=201)
 def signup(body: Signup, request: Request, response: Response, db: DB = Depends(get_db)):
+    if not body.terms_accepted:
+        raise HTTPException(400, "You must accept the terms and privacy notice to create an account")
     security.rate_limit(f"signup:{request.client.host}", 30, 3600)
     user = User(email=body.email.lower(), password_hash=security.hash_password(body.password))
     db.add(user)
