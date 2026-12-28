@@ -12,7 +12,6 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [token, setToken] = useState("");
   const signup = mode === "signup";
 
-  // The emailed link is /login#reset=TOKEN. The part after # is never sent to the server.
   useEffect(() => {
     const read = () => {
       const found = location.hash.match(/^#reset=(.+)$/);
@@ -32,7 +31,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const { confirm, ...data } = Object.fromEntries(new FormData(e.currentTarget));
+    const { confirm, termsAccepted, ...data } = Object.fromEntries(new FormData(e.currentTarget));
+    if (signup && termsAccepted !== "true") {
+      setError("Please accept the terms and privacy notice to create an account.");
+      return;
+    }
     if (choose && confirm !== data.password) { setError("The two passwords do not match."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
@@ -44,7 +47,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         go("main");
         setNotice("Password changed. You can log in now.");
       } else {
-        await api(`/auth/${mode}`, "POST", data);
+        await api(`/auth/${mode}`, "POST",
+          signup ? { ...data, terms_accepted: termsAccepted === "true" } : data);
         location.href = "/app";
         return;
       }
@@ -68,13 +72,16 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {choose && <label className="block text-sm font-bold">Confirm password<input name="confirm" type={show ? "text" : "password"} required minLength={8} maxLength={128}
           autoComplete="new-password" className="input mt-1" /></label>}
         {view !== "forgot" && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={show} onChange={e => setShow(e.target.checked)} />Show password</label>}
+        {signup && <label className="flex items-start gap-3 text-sm leading-relaxed">
+          <input name="termsAccepted" type="checkbox" value="true" required className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-text)]" />
+          <span>I accept the <Link href="/terms" className="text-accent underline">terms</Link> and <Link href="/privacy" className="text-accent underline">privacy notice</Link>. I am 18 or older, or my parent or guardian agrees to me using Crane AI.</span>
+        </label>}
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         {notice && <p role="status" className="text-sm text-accent">{notice}</p>}
         <button className="btn btn-gold w-full" disabled={busy}>{busy ? "Please wait…" : action}</button>
       </form>
       {!signup && view === "main" && <button type="button" className="mt-3 min-h-11 text-sm text-accent underline" onClick={() => go("forgot")}>Forgot password?</button>}
       {view !== "main" && <button type="button" className="mt-3 min-h-11 text-sm text-accent underline" onClick={() => go("main")}>Back to log in</button>}
-      {signup && <p className="mt-3 text-xs text-muted">By signing up you accept the <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy notice</Link>.</p>}
       {view === "main" && <p className="mt-5 text-sm">{signup ? "Already registered? " : "New here? "}
         <Link className="text-accent underline" href={signup ? "/login" : "/signup"}>{signup ? "Log in" : "Create an account"}</Link></p>}
     </div>
