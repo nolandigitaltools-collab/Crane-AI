@@ -29,6 +29,7 @@ export function CraneLoader({ label = "Crested Crane is getting ready…", fulls
           className={`h-28 w-32 object-contain ${leaving ? "-translate-y-16 translate-x-20 scale-50 opacity-0" : "translate-x-0 translate-y-0 opacity-100"} transition-all duration-700 ease-in-out`}
         />
         {!intro && <span className="text-sm font-medium text-muted">{label}</span>}
+        <span className="mt-1 text-xs font-semibold tracking-wide text-muted">from TURNELS</span>
       </div>
     </div>
   );
