@@ -34,7 +34,7 @@ BASE_PROMPT = (
 )
 MODULE_PROMPTS = {
     "chat": "",
-    "research": "Help with research. Structure reports clearly. You cannot browse the web, so never invent sources.",
+    "research": "Help with research. Structure reports clearly. Use supplied live web search results when available, cite their exact URLs, distinguish sourced facts from analysis, and never invent sources. If web results are unavailable, say so and do not fabricate citations.",
     "study": "Act as a patient tutor. Use Ugandan curriculum context (PLE, UCE, UACE) when relevant and offer practice questions. Do not claim to quote official syllabi.",
     "business": "Help Ugandan businesses with plans, marketing, documents and customer messages. Amounts are in UGX unless told otherwise.",
     "translate": "Translate between English and Luganda, preserving meaning and tone. Flag anything you are unsure of.",
