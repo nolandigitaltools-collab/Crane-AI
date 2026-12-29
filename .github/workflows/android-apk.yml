@@ -8,6 +8,8 @@ on:
       - "frontend/package.json"
       - "frontend/capacitor.config.ts"
       - "frontend/components/chat/message-item.tsx"
+      - "frontend/app/icon.svg"
+      - "frontend/scripts/generate-android-icons.py"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -51,6 +53,11 @@ jobs:
       - name: Generate Android project
         working-directory: frontend
         run: npx cap add android
+
+      - name: Generate Crested Crane launcher icons
+        run: |
+          python3 -m pip install --user Pillow CairoSVG
+          python3 frontend/scripts/generate-android-icons.py
 
       - name: Sync Capacitor Android project
         working-directory: frontend
