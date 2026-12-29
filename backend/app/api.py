@@ -36,7 +36,7 @@ class Forgot(BaseModel):
 
 class VerifyEmail(BaseModel):
     email: EmailStr
-    code: str = Field(pattern=r"^\\d{6}$")
+    code: str = Field(pattern=r"^\d{6}$")
 
 
 class ResendVerification(BaseModel):
