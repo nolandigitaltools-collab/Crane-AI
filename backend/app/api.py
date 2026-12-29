@@ -34,6 +34,15 @@ class Forgot(BaseModel):
     email: EmailStr
 
 
+class VerifyEmail(BaseModel):
+    email: EmailStr
+    code: str = Field(pattern=r"^\\d{6}$")
+
+
+class ResendVerification(BaseModel):
+    email: EmailStr
+
+
 class Reset(BaseModel):
     token: str = Field(max_length=200)
     password: str = Field(min_length=8, max_length=128)
@@ -50,7 +59,7 @@ def me_payload(db: DB, user: User) -> dict:
     plan = db.get(Plan, sub.plan_id)
     balance = db.get(CreditWallet, user.id, populate_existing=True).balance
     db.commit()
-    return {"id": user.id, "email": user.email, "role": user.role,
+    return {"id": user.id, "email": user.email, "email_verified": user.email_verified, "role": user.role,
             "name": db.get(Profile, user.id).name, "credits": balance,
             "plan": {"id": plan.id, "name": plan.name, "monthly_credits": plan.monthly_credits},
             "renews_at": sub.period_end, "next_plan_id": sub.next_plan_id,
@@ -58,35 +67,88 @@ def me_payload(db: DB, user: User) -> dict:
 
 
 @router.post("/auth/signup", status_code=201)
-def signup(body: Signup, request: Request, response: Response, db: DB = Depends(get_db)):
-    security.rate_limit(f"signup:{request.client.host}", 30, 3600)
-    user = User(email=body.email.lower(), password_hash=security.hash_password(body.password))
+def signup(body: Signup, request: Request, tasks: BackgroundTasks, db: DB = Depends(get_db)):
+    security.rate_limit(f"signup:{request.client.host}", 10, 3600)
+    settings = get_settings()
+    if not settings.brevo_api_key or not settings.mail_from:
+        raise HTTPException(503, "Email verification is temporarily unavailable. Please try again later.")
+    user = User(email=body.email.lower(), password_hash=security.hash_password(body.password),
+                email_verified=False)
     db.add(user)
     try:
         db.flush()
     except IntegrityError:
+        db.rollback()
         raise HTTPException(409, "An account with this email already exists")
     free = db.get(Plan, "free")
     db.add_all([Profile(user_id=user.id, name=body.name.strip()),
                 CreditWallet(user_id=user.id, balance=0),
                 Subscription(user_id=user.id, plan_id="free", period_end=now() + timedelta(days=30))])
-    db.flush()
+    code, digest = mailer.make_verification_code(user.id, user.password_hash)
+    user.email_verification_code_hash = digest
+    user.email_verification_expires_at = now() + timedelta(seconds=mailer.VERIFICATION_LIFETIME)
+    user.email_verification_sent_at = now()
+    db.commit()
+    tasks.add_task(mailer.send_verification, user.email, code)
+    return {"verification_required": True, "email": user.email}
+
+
+@router.post("/auth/verify-email")
+def verify_email(body: VerifyEmail, request: Request, response: Response, db: DB = Depends(get_db)):
+    email = body.email.lower()
+    security.rate_limit(f"verify:{request.client.host}", 20, 900)
+    security.rate_limit(f"verify-account:{email}", 8, 900)
+    user = db.scalar(select(User).where(User.email == email))
+    if not user or user.suspended:
+        raise HTTPException(400, "The verification code is invalid or has expired")
+    if user.email_verified:
+        raise HTTPException(409, "This email address is already verified. Please log in.")
+    if (not user.email_verification_code_hash or not user.email_verification_expires_at
+            or user.email_verification_expires_at < now()
+            or not mailer.verification_code_is_valid(user.id, body.code, user.password_hash,
+                                                     user.email_verification_code_hash)):
+        raise HTTPException(400, "The verification code is invalid or has expired")
+    user.email_verified = True
+    user.email_verification_code_hash = None
+    user.email_verification_expires_at = None
+    free = db.get(Plan, "free")
     credits.apply(db, user.id, free.monthly_credits, "signup", f"signup:{user.id}")
     set_cookie(response, security.create_session(db, user.id))
     db.commit()
     return me_payload(db, user)
 
 
+@router.post("/auth/resend-verification", status_code=202)
+def resend_verification(body: ResendVerification, request: Request, tasks: BackgroundTasks,
+                        db: DB = Depends(get_db)):
+    email = body.email.lower()
+    security.rate_limit(f"verify-resend:{request.client.host}", 10, 3600)
+    security.rate_limit(f"verify-resend-account:{email}", 3, 3600)
+    user = db.scalar(select(User).where(User.email == email))
+    if user and not user.suspended and not user.email_verified:
+        sent_at = user.email_verification_sent_at
+        if sent_at and (now() - sent_at).total_seconds() < 60:
+            raise HTTPException(429, "Please wait a minute before requesting another code.")
+        code, digest = mailer.make_verification_code(user.id, user.password_hash)
+        user.email_verification_code_hash = digest
+        user.email_verification_expires_at = now() + timedelta(seconds=mailer.VERIFICATION_LIFETIME)
+        user.email_verification_sent_at = now()
+        db.commit()
+        tasks.add_task(mailer.send_verification, user.email, code)
+    return {"ok": True}
+
+
 @router.post("/auth/login")
 def login(body: Login, request: Request, response: Response, db: DB = Depends(get_db)):
     security.rate_limit(f"login:{request.client.host}:{body.email.lower()}", 8, 300)
-    # The client address can be forged, so also cap attempts on the account itself.
     security.rate_limit(f"login-account:{body.email.lower()}", 20, 900)
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     if not user or not security.verify_password(user.password_hash, body.password):
         raise HTTPException(401, "Wrong email or password")
     if user.suspended:
         raise HTTPException(403, "This account is suspended")
+    if not user.email_verified:
+        raise HTTPException(403, "Please verify your email address before logging in. Request a new verification code.")
     set_cookie(response, security.create_session(db, user.id))
     db.commit()
     return me_payload(db, user)
