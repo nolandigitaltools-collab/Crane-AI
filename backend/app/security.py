@@ -52,6 +52,8 @@ def current_user(crane_session: str | None = Cookie(default=None), db: DB = Depe
     user = db.get(User, row.user_id)
     if not user or user.suspended:
         raise HTTPException(403, "This account is suspended")
+    if not user.email_verified:
+        raise HTTPException(403, "Please verify your email address before continuing")
     return user
 
 
