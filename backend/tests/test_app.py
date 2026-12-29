@@ -37,8 +37,9 @@ def test_signup_requires_email_verification():
     assert c.get("/api/me").status_code == 401
     creds = {"email": email, "password": "long-password"}
     assert c.post("/api/auth/login", json=creds).status_code == 403
-    assert c.post("/api/auth/verify-email", json={"email": email, "code": "000000"}).status_code == 400
     code = _verification_codes.pop(email)
+    wrong_code = "999999" if code != "999999" else "000000"
+    assert c.post("/api/auth/verify-email", json={"email": email, "code": wrong_code}).status_code == 400
     verified = c.post("/api/auth/verify-email", json={"email": email, "code": code})
     assert verified.status_code == 200 and verified.json()["email_verified"] is True
     assert verified.json()["credits"] == 50
