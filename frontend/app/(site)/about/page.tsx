@@ -24,7 +24,7 @@ export default function Page() {
         ],
         [
           "The founding team",
-          "Turyatemba Nolan — IT Specialist, Cybersecurity Analyst and AI Researcher. Nizeyimana Fredrick — Political Enthusiast, AI Researcher, Programmer and Cybersecurity Specialist. Lemlem Samson — Marketing Team Manager with skills in graphic design and creative work. Mukiza Simpson — Backend Strategist, IT Developer and Web Designer.",
+          "Turyatemba Nolan — IT Specialist, Cybersecurity Analyst and AI Researcher. Nizeyimana Fredrick — Political Enthusiast, AI Researcher, Programmer and Cybersecurity Specialist. Lemlem Samson — Marketing Team Manager with skills in graphic design and creative work. Mukiza Simpson — Backend Strategist, IT Developer and Web Designer. Atuhairwe Jonathan — Aviation Enthusiast, Cybersecurity Specialist and Software Developer.",
         ],
         [
           "How it is built",
