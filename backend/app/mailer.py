@@ -83,15 +83,15 @@ def send_verification(email: str, code: str) -> None:
                              "to": [{"email": email}],
                              "subject": "Verify your Crested Crane AI email address",
                              "textContent": (
-                                 "Hello,\\n\\nThank you for creating a Crested Crane AI account. "
+                                 "Hello,\n\nThank you for creating a Crested Crane AI account. "
                                  "Please enter the verification code below on the sign-up page to confirm "
-                                 "that this email address belongs to you.\\n\\n"
-                                 f"Your verification code: {code}\\n\\n"
+                                 "that this email address belongs to you.\n\n"
+                                 f"Your verification code: {code}\n\n"
                                  "This code expires in 10 minutes and can be used only once. "
                                  "For your security, do not share this code with anyone. "
-                                 "Crested Crane AI and TURNELS will never ask you to disclose it.\\n\\n"
-                                 "If you did not create this account, you can safely ignore this email.\\n\\n"
-                                 "Kind regards,\\nCrested Crane AI by TURNELS"
+                                 "Crested Crane AI and TURNELS will never ask you to disclose it.\n\n"
+                                 "If you did not create this account, you can safely ignore this email.\n\n"
+                                 "Kind regards,\nCrested Crane AI by TURNELS"
                              )})
         if r.is_error:
             log.error("Verification email refused by Brevo: HTTP %s %s", r.status_code, r.text[:200])
