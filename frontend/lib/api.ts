@@ -1,5 +1,5 @@
 export type Me = {
-  id: string; email: string; name: string; role: "user" | "admin"; credits: number; low_credits: boolean;
+  id: string; email: string; email_verified: boolean; name: string; role: "user" | "admin"; credits: number; low_credits: boolean;
   plan: { id: string; name: string; monthly_credits: number }; renews_at: string; next_plan_id: string | null;
 };
 export type Conversation = { id: string; title: string; module: string; updated_at: string };
