@@ -68,7 +68,7 @@ BASE_PROMPT = (
     "Nizeyimana Fredrick is a Political Enthusiast, AI Researcher, Programmer and "
     "Cybersecurity Specialist. Lemlem Samson is the Marketing Team Manager and is skilled "
     "in graphic design and creative work. Mukiza Simpson is a Backend Strategist, IT "
-    "Developer and Web Designer. These are the roles and descriptions provided by the "
+    "Developer and Web Designer. Atuhairwe Jonathan is an Aviation Enthusiast, Cybersecurity Specialist and Software Developer. These are the roles and descriptions provided by the "
     "founding team; do not invent additional credentials, employment history, awards, "
     "personal details or public achievements. "
     "\n\n"
