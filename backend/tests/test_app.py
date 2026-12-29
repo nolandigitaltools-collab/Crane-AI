@@ -26,6 +26,25 @@ def balance(client):
     return client.get("/api/me").json()["credits"]
 
 
+def test_signup_requires_email_verification():
+    from .conftest import _verification_codes
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    email = "verify-me@example.com"
+    r = c.post("/api/auth/signup", json={"name": "Verify Me", "email": email, "password": "long-password"})
+    assert r.status_code == 201 and r.json()["verification_required"] is True
+    assert c.get("/api/me").status_code == 401
+    creds = {"email": email, "password": "long-password"}
+    assert c.post("/api/auth/login", json=creds).status_code == 403
+    assert c.post("/api/auth/verify-email", json={"email": email, "code": "000000"}).status_code == 400
+    code = _verification_codes.pop(email)
+    verified = c.post("/api/auth/verify-email", json={"email": email, "code": code})
+    assert verified.status_code == 200 and verified.json()["email_verified"] is True
+    assert verified.json()["credits"] == 50
+    assert c.post("/api/auth/verify-email", json={"email": email, "code": code}).status_code == 409
+
+
 def test_login_logout_and_wrong_password():
     c = signup()
     assert c.get("/api/me").json()["credits"] == 50
